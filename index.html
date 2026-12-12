@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de Ecuaciones Lineales (Práctica 2) · UNAH Ingeniería (30 Reactivos)</title>
+    <style>
+        :root {
+            --primary: #003399;
+            --secondary: #FFE000;
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text-main: #1e293b;
+            --text-sec: #64748b;
+            --success: #16a34a;
+            --error: #dc2626;
+            --skip: #475569;
+            --correct-bg: #dcfce7;
+            --incorrect-bg: #fee2e2;
+            --skipped-bg: #f1f5f9;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: #fff;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--secondary);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-brand { font-weight: 700; font-size: 1rem; letter-spacing: 0.4px; }
+        .timer-badge {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            font-size: 0.95rem;
+        }
+        .timer-badge.urgent { background: #991b1b; color: #fff; border-color: #fca5a5; }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 28px 16px;
+        }
+
+        .container {
+            background: var(--card);
+            width: 100%;
+            max-width: 880px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 51, 153, 0.1);
+            overflow: hidden;
+        }
+
+        .card-body { padding: 34px; }
+
+        .logos-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 28px;
+            margin-bottom: 20px;
+        }
+        .logos-container img {
+            height: 68px;
+            width: auto;
+            object-fit: contain;
+            background: #fff;
+            padding: 6px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .login-title { color: var(--primary); font-size: 1.75rem; text-align: center; margin-bottom: 10px; }
+        .login-desc { color: var(--text-sec); text-align: center; line-height: 1.6; margin-bottom: 22px; font-size: 0.96rem; }
+        .login-instructions {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 16px 18px;
+            margin-bottom: 24px;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 7px; color: var(--primary); }
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.25s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 224, 0, 0.35);
+        }
+
+        .teacher-info { text-align: center; font-style: italic; color: var(--text-sec); margin-top: 18px; font-size: 0.92rem; }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+            border: 2px solid var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+        .btn-primary:hover:not(:disabled) { background: var(--secondary); color: var(--primary); transform: translateY(-1px); }
+        .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; border-color: #94a3b8; }
+
+        .btn-nav { background: var(--primary); color: #fff; }
+        .btn-nav:hover:not(:disabled) { background: var(--secondary); color: var(--primary); }
+        .btn-nav:disabled { background: #94a3b8; cursor: not-allowed; border-color: #94a3b8; }
+
+        .btn-skip {
+            background: #fff;
+            color: var(--skip);
+            border: 2px solid #94a3b8;
+            text-transform: none;
+            letter-spacing: 0.2px;
+        }
+        .btn-skip:hover:not(:disabled) {
+            background: #f1f5f9;
+            border-color: var(--skip);
+            color: var(--text-main);
+        }
+        .btn-skip:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .btn-review {
+            background: #0f172a;
+            color: #fff;
+            border: 2px solid #0f172a;
+            width: 100%;
+            margin-top: 18px;
+        }
+        .btn-review:hover { background: #1e293b; }
+
+        .progress-bar-container {
+            background: #e2e8f0;
+            height: 11px;
+            width: 100%;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.4s ease;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .q-number {
+            background: var(--primary);
+            color: var(--secondary);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.88rem;
+        }
+        .q-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .q-tag {
+            background: #e2e8f0;
+            color: var(--text-main);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .question-text {
+            font-size: 1.16rem;
+            font-weight: 600;
+            line-height: 1.55;
+            margin-bottom: 18px;
+            color: var(--text-main);
+        }
+
+        .figure-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .figure-box svg { max-width: 100%; height: auto; }
+        .figure-caption { font-size: 0.82rem; color: var(--text-sec); margin-top: 8px; }
+
+        .options-grid { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            padding: 13px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.98rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .option-btn:hover:not(.validated) { border-color: var(--primary); background: #eff6ff; }
+        .option-btn.selected { border-color: var(--secondary); background: #fffbeb; font-weight: 600; }
+        .option-btn .letter {
+            background: var(--primary);
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.88rem;
+            flex-shrink: 0;
+        }
+        .option-btn.selected .letter { background: var(--secondary); color: var(--primary); }
+        .option-btn.validated { cursor: default; pointer-events: none; }
+        .option-btn.correct { border-color: var(--success); background: var(--correct-bg); }
+        .option-btn.correct .letter { background: var(--success); color: #fff; }
+        .option-btn.incorrect { border-color: var(--error); background: var(--incorrect-bg); }
+        .option-btn.incorrect .letter { background: var(--error); color: #fff; }
+
+        .feedback-box {
+            margin-top: 22px;
+            padding: 18px;
+            border-radius: 10px;
+            font-size: 0.96rem;
+            line-height: 1.55;
+            display: none;
+        }
+        .feedback-box.show { display: block; }
+        .feedback-box.correct { background: var(--correct-bg); border: 2px solid var(--success); color: #14532d; }
+        .feedback-box.incorrect { background: var(--incorrect-bg); border: 2px solid var(--error); color: #7f1d1d; }
+        .feedback-box.skipped { background: var(--skipped-bg); border: 2px solid #64748b; color: #334155; }
+        .feedback-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+
+        .nav-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 26px;
+            gap: 12px;
+        }
+
+        /* RESULT & FODA CARD */
+        .diploma-box {
+            border: 3px solid var(--primary);
+            background: linear-gradient(160deg, #ffffff 0%, #fffdf2 100%);
+            padding: 32px 24px;
+            border-radius: 14px;
+        }
+        .diploma-header { text-align: center; margin-bottom: 20px; }
+        .diploma-title { color: var(--primary); font-size: 1.35rem; text-transform: uppercase; letter-spacing: 1.5px; }
+        .student-name { font-size: 2rem; font-weight: 800; color: var(--text-main); margin: 12px 0 4px; }
+        .student-account { font-size: 1.05rem; color: var(--text-sec); }
+
+        .summary-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 12px;
+            margin: 22px 0;
+        }
+        .metric-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+        .metric-val { font-size: 1.65rem; font-weight: 800; color: var(--primary); }
+        .metric-lbl { font-size: 0.8rem; color: var(--text-sec); margin-top: 4px; }
+
+        .result-msg {
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+        .result-msg.pass { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .result-msg.mid { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .result-msg.fail { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+        .foda-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 12px;
+        }
+        .foda-card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 16px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .foda-card.f { border-left-color: #16a34a; }
+        .foda-card.o { border-left-color: #0284c7; }
+        .foda-card.d { border-left-color: #dc2626; }
+        .foda-card.a { border-left-color: #d97706; }
+        .foda-card h4 { font-size: 0.98rem; margin-bottom: 8px; color: var(--text-main); }
+        .foda-card ul { padding-left: 18px; font-size: 0.9rem; line-height: 1.5; color: #334155; }
+
+        .warning-box {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            color: #92400e;
+            padding: 14px 16px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            margin-top: 22px;
+        }
+        .date-time { margin-top: 14px; font-size: 0.85rem; color: var(--text-sec); text-align: center; }
+
+        /* FULL REVIEW SECTION */
+        .review-section {
+            margin-top: 26px;
+            border-top: 2px solid #cbd5e1;
+            padding-top: 22px;
+        }
+        .review-header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .review-filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 6px 12px;
+            border-radius: 16px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .filter-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .review-item {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-left-width: 6px;
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+        }
+        .review-item.status-correct { border-left-color: var(--success); }
+        .review-item.status-incorrect { border-left-color: var(--error); }
+        .review-item.status-skipped { border-left-color: var(--skip); }
+
+        .review-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .status-pill {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .status-pill.correct { background: var(--correct-bg); color: #166534; }
+        .status-pill.incorrect { background: var(--incorrect-bg); color: #991b1b; }
+        .status-pill.skipped { background: var(--skipped-bg); color: #334155; }
+
+        .review-q-text { font-weight: 600; font-size: 1rem; margin-bottom: 10px; line-height: 1.45; }
+        .review-svg { margin: 10px 0; text-align: center; }
+        .review-answers {
+            font-size: 0.92rem;
+            line-height: 1.55;
+            background: #f8fafc;
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .review-exp { font-size: 0.88rem; color: #334155; line-height: 1.5; }
+
+        .hidden { display: none !important; }
+
+        @media (max-width: 650px) {
+            .foda-grid { grid-template-columns: 1fr; }
+            .card-body { padding: 20px; }
+            .student-name { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-brand">UNAH · Resolución de Ecuaciones Lineales (30 Reactivos · 2h)</div>
+    <div id="timer-badge" class="timer-badge">02:00:00</div>
+</header>
+
+<main>
+    <div class="container">
+        <!-- LOGIN -->
+        <section id="login-screen" class="card-body">
+            <div class="logos-container">
+                <img src="https://tecdanli.unah.edu.hn/dmsdocument/18948-campus-el-paraiso-color-b-png" alt="Logo UNAH">
+                <img src="https://curc.unah.edu.hn/assets/assets/careers/icons/ia.png" alt="Logo Ingeniería">
+            </div>
+
+            <h1 class="login-title">Resolución de Ecuaciones Lineales · Práctica 2</h1>
+            <p class="login-desc">
+                Cuestionario progresivo de <strong>30 reactivos</strong>: ecuaciones lineales simples, con decimales, con incógnita a ambos lados, con paréntesis, con denominador numérico, con incógnita en el denominador, ecuaciones sin solución y <strong>5 problemas aplicados</strong>.
+            </p>
+
+            <div class="login-instructions">
+                <strong>Instrucciones:</strong> Dispone de <strong>2 horas (120 minutos)</strong>. Cada reactivo presenta <strong>5 opciones</strong> (4 posibles valores y la opción <em>"No tiene solución"</em>). Verifique siempre restricciones en los denominadores antes de responder. Si desconoce un procedimiento, use <strong>"Saltar pregunta (No lo sé)"</strong>.
+            </div>
+
+            <div class="form-group">
+                <label for="inp-name">Nombre Completo del Estudiante</label>
+                <input type="text" id="inp-name" placeholder="Ej. Fernanda Guillen" required>
+            </div>
+            <div class="form-group">
+                <label for="inp-account">Número de Identidad o Cuenta (11 a 13 dígitos)</label>
+                <input type="text" id="inp-account" placeholder="Ej. 0703200902030" maxlength="13" required>
+            </div>
+
+            <button id="btn-start" class="btn btn-primary" disabled>Comenzar Cuestionario (30 Reactivos · 2 Horas)</button>
+            <p class="teacher-info">Tutoría Académica · MSc. Ing. Alejandro Rivera</p>
+        </section>
+
+        <!-- QUIZ -->
+        <section id="quiz-screen" class="card-body hidden">
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+            </div>
+
+            <div class="question-header">
+                <span id="q-number" class="q-number">Pregunta 1 / 30</span>
+                <div class="q-meta">
+                    <span id="q-block" class="q-tag">Subtema</span>
+                    <span id="q-level" class="q-tag">Nivel</span>
+                </div>
+            </div>
+
+            <h2 id="q-text" class="question-text"></h2>
+            <div id="q-figure" class="figure-box hidden"></div>
+            <div id="q-options" class="options-grid"></div>
+            <div id="feedback-box" class="feedback-box"></div>
+
+            <div class="nav-actions">
+                <button id="btn-skip" type="button" class="btn btn-skip">Saltar pregunta (No lo sé)</button>
+                <button id="btn-next" type="button" class="btn btn-nav" disabled>Validar respuesta</button>
+            </div>
+        </section>
+
+        <!-- RESULTS + FODA + FULL REVIEW -->
+        <section id="result-screen" class="card-body hidden">
+            <div class="diploma-box">
+                <div class="diploma-header">
+                    <h2 class="diploma-title">Tarjeta de Resultado · Ecuaciones Lineales (Práctica 2)</h2>
+                    <div id="res-name" class="student-name"></div>
+                    <div id="res-account" class="student-account"></div>
+                </div>
+
+                <div class="summary-strip">
+                    <div class="metric-card">
+                        <div id="res-score" class="metric-val">0 / 30</div>
+                        <div class="metric-lbl">Puntaje Final</div>
+                    </div>
+                    <div class="metric-card">
+                        <div id="res-pct" class="metric-val">0%</div>
+                        <div class="metric-lbl">Porcentaje de Acierto</div>
+                    </div>
+                    <div class="metric-card">
+                        <div id="res-wrong" class="metric-val">0</div>
+                        <div class="metric-lbl">Incorrectas</div>
+                    </div>
+                    <div class="metric-card">
+                        <div id="res-skipped" class="metric-val">0</div>
+                        <div class="metric-lbl">Omitidas (No lo sé)</div>
+                    </div>
+                    <div class="metric-card">
+                        <div id="res-time" class="metric-val">00:00:00</div>
+                        <div class="metric-lbl">Tiempo Utilizado</div>
+                    </div>
+                </div>
+
+                <div id="res-msg" class="result-msg"></div>
+
+                <h3 style="color: var(--primary); margin-bottom: 6px; font-size: 1.15rem;">Mini Análisis FODA · Ecuaciones Lineales</h3>
+                <div class="foda-grid">
+                    <div class="foda-card f">
+                        <h4>Fortalezas (F)</h4>
+                        <ul id="foda-f"></ul>
+                    </div>
+                    <div class="foda-card d">
+                        <h4>Debilidades (D)</h4>
+                        <ul id="foda-d"></ul>
+                    </div>
+                    <div class="foda-card o">
+                        <h4>Oportunidades (O)</h4>
+                        <ul id="foda-o"></ul>
+                    </div>
+                    <div class="foda-card a">
+                        <h4>Amenazas (A)</h4>
+                        <ul id="foda-a"></ul>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <strong>Recomendación de tutoría:</strong> Tome captura de pantalla de esta tarjeta y abra la revisión detallada para repasar con su tutor las ecuaciones con denominadores, las ecuaciones sin solución y los planteamientos aplicados.
+                </div>
+
+                <p id="res-date" class="date-time"></p>
+
+                <button id="btn-toggle-review" type="button" class="btn btn-review">Ver toda la prueba resuelta (30 preguntas)</button>
+
+                <div id="review-section" class="review-section hidden">
+                    <div class="review-header-bar">
+                        <h3 style="color: var(--primary); font-size: 1.15rem;">Revisión Detallada de Reactivos</h3>
+                        <div class="review-filters">
+                            <button type="button" class="filter-btn active" data-filter="all">Todas (30)</button>
+                            <button type="button" class="filter-btn" data-filter="correct">Acertadas</button>
+                            <button type="button" class="filter-btn" data-filter="incorrect">Erradas</button>
+                            <button type="button" class="filter-btn" data-filter="skipped">Omitidas</button>
+                        </div>
+                    </div>
+                    <div id="review-list"></div>
+                </div>
+
+                <button id="btn-restart" type="button" class="btn btn-primary" style="margin-top: 22px;">Reiniciar Cuestionario</button>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script>
+    const FORM_URL = "";
+    const ENTRY_NAME = "";
+    const ENTRY_ACCOUNT = "";
+    const ENTRY_SCORE = "";
+
+    const TOTAL_SECONDS = 2 * 60 * 60; // 2 horas (120 minutos)
+
+    const rawQuestions = [
+        // --- BLOQUE 1: ECUACIONES LINEALES SIMPLES Y CON DECIMALES (1 - 5) ---
+        {
+            id: 1,
+            block: 'Ecuaciones Simples y Decimales',
+            level: 'Nivel 1 · Muy Fácil',
+            type: 'mc',
+            text: 'Resuelva la ecuación lineal simple:  x + 19 = 43.',
+            options: ['x = 24', 'x = 62', 'x = -24', 'x = 22', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Restamos 19 en ambos lados: x = 43 - 19 = 24.'
+        },
+        {
+            id: 2,
+            block: 'Ecuaciones Simples y Decimales',
+            level: 'Nivel 1 · Fácil',
+            type: 'mc',
+            text: 'Resuelva la ecuación:  5x - 8 = 37.',
+            options: ['x = 9', 'x = 5.8', 'x = 7', 'x = -9', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Sumamos 8: 5x = 37 + 8 → 5x = 45 → x = 45 ÷ 5 = 9.'
+        },
+        {
+            id: 3,
+            block: 'Ecuaciones Simples y Decimales',
+            level: 'Nivel 1 · Fácil',
+            type: 'mc',
+            text: 'Resuelva la ecuación con decimales:  0.4x + 2.2 = 5.4.',
+            options: ['x = 8', 'x = 3.2', 'x = 19', 'x = 1.28', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Restamos 2.2: 0.4x = 5.4 - 2.2 → 0.4x = 3.2 → x = 3.2 ÷ 0.4 = 8.'
+        },
+        {
+            id: 4,
+            block: 'Ecuaciones Simples y Decimales',
+            level: 'Nivel 2 · Básico-Intermedio',
+            type: 'mc',
+            text: 'Encuentre el valor de "x":  -1.5x + 7 = -2.',
+            options: ['x = 6', 'x = -3.33', 'x = 3.33', 'x = -6', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Restamos 7: -1.5x = -2 - 7 → -1.5x = -9 → x = (-9) ÷ (-1.5) = 6.'
+        },
+        {
+            id: 5,
+            block: 'Ecuaciones Simples y Decimales',
+            level: 'Nivel 2 · Básico-Intermedio',
+            type: 'mc',
+            text: 'Resuelva:  1.5x - 1.2 = 4.8.',
+            options: ['x = 4', 'x = 2.4', 'x = 3.6', 'x = 9', 'No tiene solución'],
+            correct: 0,
+            feedback: '1.5x = 4.8 + 1.2 → 1.5x = 6 → x = 6 ÷ 1.5 = 4.'
+        },
+
+        // --- BLOQUE 2: INCÓGNITA A AMBOS LADOS Y CASOS SIN SOLUCIÓN (6 - 10) ---
+        {
+            id: 6,
+            block: 'Incógnita a Ambos Lados',
+            level: 'Nivel 2 · Básico-Intermedio',
+            type: 'mc',
+            text: 'Resuelva:  9x - 7 = 4x + 23.',
+            options: ['x = 6', 'x = 3.2', 'x = 4', 'x = -6', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Agrupamos términos con x a la izquierda y constantes a la derecha: 9x - 4x = 23 + 7 → 5x = 30 → x = 6.'
+        },
+        {
+            id: 7,
+            block: 'Incógnita a Ambos Lados',
+            level: 'Nivel 2 · Básico-Intermedio',
+            type: 'mc',
+            text: 'Resuelva:  15 - 2x = 6x - 25.',
+            options: ['x = 5', 'x = -1.25', 'x = 1.25', 'x = -5', 'No tiene solución'],
+            correct: 0,
+            feedback: '15 + 25 = 6x + 2x → 40 = 8x → x = 5.'
+        },
+        {
+            id: 8,
+            block: 'Incógnita a Ambos Lados',
+            level: 'Nivel 3 · Intermedio',
+            type: 'mc',
+            text: 'Analice y resuelva:  6x + 11 = 6x - 5.',
+            options: ['No tiene solución', 'x = 0', 'x = 2.67', 'x = -0.5', 'x = 16'],
+            correct: 0,
+            feedback: 'Al restar 6x en ambos lados obtenemos 11 = -5, lo cual es una contradicción falsa. Por tanto, la ecuación no tiene solución.'
+        },
+        {
+            id: 9,
+            block: 'Incógnita a Ambos Lados',
+            level: 'Nivel 3 · Intermedio',
+            type: 'mc',
+            text: 'Resuelva con coeficientes decimales a ambos lados:  4.5x - 3.6 = 2.5x + 4.4.',
+            options: ['x = 4', 'x = 0.4', 'x = -0.4', 'x = 8', 'No tiene solución'],
+            correct: 0,
+            feedback: '4.5x - 2.5x = 4.4 + 3.6 → 2x = 8 → x = 4.'
+        },
+        {
+            id: 10,
+            block: 'Incógnita a Ambos Lados',
+            level: 'Nivel 3 · Intermedio',
+            type: 'mc',
+            text: 'Resuelva:  10x - 6 - 3x = 2x + 9 + 5x.',
+            options: ['No tiene solución', 'x = 0', 'x = 15', 'x = 3', 'x = -3'],
+            correct: 0,
+            feedback: 'Reduciendo cada lado: 7x - 6 = 7x + 9. Al restar 7x resulta -6 = 9 (falso). La ecuación es inconsistente y no tiene solución.'
+        },
+
+        // --- BLOQUE 3: ECUACIONES CON PARÉNTESIS (11 - 15) ---
+        {
+            id: 11,
+            block: 'Ecuaciones con Paréntesis',
+            level: 'Nivel 3 · Intermedio',
+            type: 'mc',
+            text: 'Resuelva:  3(x - 4) = x + 4.',
+            options: ['x = 8', 'x = 0', 'x = 4', 'x = -4', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Distribuimos el 3: 3x - 12 = x + 4 → 3x - x = 4 + 12 → 2x = 16 → x = 8.'
+        },
+        {
+            id: 12,
+            block: 'Ecuaciones con Paréntesis',
+            level: 'Nivel 3 · Intermedio',
+            type: 'mc',
+            text: 'Resuelva teniendo cuidado con el signo negativo:  18 - 3(2x - 5) = 9.',
+            options: ['x = 4', 'x = 1', 'x = -4', 'x = 5.67', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Distribuimos -3: 18 - 6x + 15 = 9 → 33 - 6x = 9 → -6x = 9 - 33 → -6x = -24 → x = 4.'
+        },
+        {
+            id: 13,
+            block: 'Ecuaciones con Paréntesis',
+            level: 'Nivel 4 · Intermedio-Alto',
+            type: 'mc',
+            text: 'Resuelva:  4(2x - 1) - 3(x + 2) = 15.',
+            options: ['x = 5', 'x = 17', 'x = 1.4', 'x = 3', 'No tiene solución'],
+            correct: 0,
+            feedback: '8x - 4 - 3x - 6 = 15 → 5x - 10 = 15 → 5x = 25 → x = 5.'
+        },
+        {
+            id: 14,
+            block: 'Ecuaciones con Paréntesis',
+            level: 'Nivel 4 · Intermedio-Alto',
+            type: 'mc',
+            text: 'Analice y resuelva:  3(2x - 4) + 5 = 2(3x + 1) - 6.',
+            options: ['No tiene solución', 'x = 0', 'x = 3', 'x = -3', 'x = 2'],
+            correct: 0,
+            feedback: 'Izquierda: 6x - 12 + 5 = 6x - 7. Derecha: 6x + 2 - 6 = 6x - 4. Queda 6x - 7 = 6x - 4 → -7 = -4 (falso). No tiene solución.'
+        },
+        {
+            id: 15,
+            block: 'Ecuaciones con Paréntesis',
+            level: 'Nivel 4 · Intermedio-Alto',
+            type: 'mc',
+            text: 'Resuelva con corchetes y paréntesis:  2[x - (4 - 3x)] = 5x + 2.',
+            options: ['x = 10', 'x = -2', 'x = 2', 'x = 6', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Interior del corchete: x - 4 + 3x = 4x - 4. Multiplicamos por 2: 2(4x - 4) = 8x - 8. Igualamos: 8x - 8 = 5x + 2 → 3x = 10 → x = 10.'
+        },
+
+        // --- BLOQUE 4: ECUACIONES CON DENOMINADOR NUMÉRICO (16 - 20) ---
+        {
+            id: 16,
+            block: 'Denominador Numérico',
+            level: 'Nivel 4 · Intermedio-Alto',
+            type: 'mc',
+            text: 'Resuelva:  (x / 5) + 4 = 11.',
+            options: ['x = 35', 'x = 75', 'x = 1.4', 'x = 15', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Restamos 4: x / 5 = 7. Multiplicamos por 5: x = 35.'
+        },
+        {
+            id: 17,
+            block: 'Denominador Numérico',
+            level: 'Nivel 4 · Intermedio-Alto',
+            type: 'mc',
+            text: 'Resuelva:  (x / 2) - (x / 5) = 6.',
+            options: ['x = 20', 'x = 12', 'x = -20', 'x = 60', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Multiplicamos toda la ecuación por MCM(2, 5) = 10: 5x - 2x = 60 → 3x = 60 → x = 20.'
+        },
+        {
+            id: 18,
+            block: 'Denominador Numérico',
+            level: 'Nivel 5 · Avanzado',
+            type: 'mc',
+            text: 'Resuelva:  (3x - 2) / 4 + (x + 1) / 3 = 4.',
+            options: ['x = 50/13', 'x = 5', 'x = 3', 'x = 50/9', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Multiplicamos por MCM(4, 3) = 12: 3(3x - 2) + 4(x + 1) = 48 → 9x - 6 + 4x + 4 = 48 → 13x - 2 = 48 → 13x = 50 → x = 50/13.'
+        },
+        {
+            id: 19,
+            block: 'Denominador Numérico',
+            level: 'Nivel 5 · Avanzado',
+            type: 'mc',
+            text: 'Resuelva prestando atención al signo delante de la segunda fracción:  (2x + 3) / 3 - (x - 2) / 4 = 4.',
+            options: ['x = 42/5', 'x = 54/5', 'x = 6', 'x = 30/5', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Multiplicamos por 12: 4(2x + 3) - 3(x - 2) = 48 → 8x + 12 - 3x + 6 = 48 → 5x + 18 = 48 → 5x = 30? Espera: 48 - 18 = 30 → x = 6.'
+        },
+        {
+            id: 20,
+            block: 'Denominador Numérico',
+            level: 'Nivel 5 · Avanzado',
+            type: 'mc',
+            text: 'Analice y resuelva:  (x + 5) / 3 - (x - 1) / 3 = 5.',
+            options: ['No tiene solución', 'x = 11', 'x = 19', 'x = 4', 'x = 0'],
+            correct: 0,
+            feedback: 'Multiplicando por 3: (x + 5) - (x - 1) = 15 → x + 5 - x + 1 = 15 → 6 = 15 (contradicción falsa). No tiene solución.'
+        },
+
+        // --- BLOQUE 5: INCÓGNITA EN EL DENOMINADOR (21 - 25) ---
+        {
+            id: 21,
+            block: 'Incógnita en el Denominador',
+            level: 'Nivel 5 · Avanzado',
+            type: 'mc',
+            text: 'Resuelva (con x ≠ 0):  24 / x = 8.',
+            options: ['x = 3', 'x = 192', 'x = 1/3', 'x = 16', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Multiplicamos ambos lados por x: 24 = 8x → x = 24 ÷ 8 = 3.'
+        },
+        {
+            id: 22,
+            block: 'Incógnita en el Denominador',
+            level: 'Nivel 5 · Avanzado',
+            type: 'mc',
+            text: 'Resuelva (con x ≠ 3):  12 / (x - 3) = 4.',
+            options: ['x = 6', 'x = 0', 'x = 51', 'x = 3.33', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Multiplicamos por (x - 3): 12 = 4(x - 3) → 12 = 4x - 12 → 24 = 4x → x = 6 (válido porque 6 ≠ 3).'
+        },
+        {
+            id: 23,
+            block: 'Incógnita en el Denominador',
+            level: 'Nivel 6 · Pre-Ingeniería',
+            type: 'mc',
+            text: 'Resuelva (con x ≠ -2 y x ≠ 4):  6 / (x + 2) = 3 / (x - 4).',
+            options: ['x = 10', 'x = 6', 'x = -6', 'x = 2', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Multiplicando en cruz: 6(x - 4) = 3(x + 2) → 6x - 24 = 3x + 6 → 3x = 30 → x = 10.'
+        },
+        {
+            id: 24,
+            block: 'Incógnita en el Denominador',
+            level: 'Nivel 6 · Pre-Ingeniería',
+            type: 'mc',
+            text: 'Resuelva con mucho cuidado verificando el dominio:  x / (x - 4) = 4 / (x - 4) + 3.',
+            options: ['No tiene solución', 'x = 4', 'x = 8', 'x = 0', 'x = -4'],
+            correct: 0,
+            feedback: 'Restricción: x ≠ 4 (anula el denominador). Multiplicando por (x - 4): x = 4 + 3(x - 4) → x = 4 + 3x - 12 → x = 3x - 8 → 2x = 8 → x = 4. Como x = 4 está prohibido en el dominio, es una solución extraña y la ecuación no tiene solución.'
+        },
+        {
+            id: 25,
+            block: 'Incógnita en el Denominador',
+            level: 'Nivel 6 · Pre-Ingeniería',
+            type: 'mc',
+            text: 'Resuelva:  (4 / x) + (1 / 2) = 7 / (2x).',
+            options: ['x = -1', 'x = 1', 'x = 3', 'x = -3', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Multiplicamos toda la ecuación por el MCM de los denominadores que es 2x (con x ≠ 0): 2x·(4/x) + 2x·(1/2) = 2x·(7/2x) → 8 + x = 7 → x = 7 - 8 = -1.'
+        },
+
+        // --- BLOQUE 6: PROBLEMAS APLICADOS CON ECUACIONES LINEALES (26 - 30) ---
+        {
+            id: 26,
+            block: 'Problemas Aplicados',
+            level: 'Aplicación · Baja',
+            type: 'mc',
+            text: 'La suma de tres números enteros consecutivos es 96. ¿Cuál es el número mayor de los tres?',
+            options: ['33', '31', '32', '34', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Planteamiento: x + (x + 1) + (x + 2) = 96 → 3x + 3 = 96 → 3x = 93 → x = 31. Los números son 31, 32 y 33; el mayor es 33.'
+        },
+        {
+            id: 27,
+            block: 'Problemas Aplicados',
+            level: 'Aplicación · Baja-Media',
+            type: 'mc',
+            text: 'Un rollo de alambre de 100 metros se corta en dos tramos de manera que el tramo largo mide 16 metros más que el doble del tramo corto. ¿Cuánto mide el tramo corto?',
+            options: ['28 m', '42 m', '72 m', '32 m', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Sea x el tramo corto; el largo es 2x + 16. Ecuación: x + (2x + 16) = 100 → 3x + 16 = 100 → 3x = 84 → x = 28 m.'
+        },
+        {
+            id: 28,
+            block: 'Problemas Aplicados',
+            level: 'Aplicación · Media',
+            type: 'mc',
+            text: 'El perímetro del rectángulo mostrado en la figura es igual a 66 cm. Calcule el valor de "x".',
+            svg: `<svg width="280" height="145" viewBox="0 0 280 145">
+                <rect x="45" y="30" width="180" height="75" fill="#dbeafe" stroke="#003399" stroke-width="2.5"/>
+                <text x="108" y="22" font-size="12" font-weight="bold" fill="#003399">Base: 2x + 6</text>
+                <text x="232" y="72" font-size="12" font-weight="bold" fill="#dc2626">Altura: x + 3</text>
+                <text x="88" y="72" font-size="12" font-weight="bold" fill="#1e293b">Perímetro = 66 cm</text>
+            </svg>`,
+            caption: 'Perímetro del rectángulo: P = 2(Base) + 2(Altura).',
+            options: ['x = 8', 'x = 18', 'x = 9', 'x = 7', 'No tiene solución'],
+            correct: 0,
+            feedback: '2(2x + 6) + 2(x + 3) = 66 → 4x + 12 + 2x + 6 = 66 → 6x + 18 = 66 → 6x = 48 → x = 8.'
+        },
+        {
+            id: 29,
+            block: 'Problemas Aplicados',
+            level: 'Aplicación · Media',
+            type: 'mc',
+            text: 'Actualmente la edad de un supervisor es el triple de la edad de su asistente. Dentro de 12 años, la edad del supervisor será el doble de la edad del asistente. ¿Cuál es la edad actual del asistente?',
+            options: ['12 años', '36 años', '18 años', '24 años', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Hoy: asistente = x, supervisor = 3x. En 12 años: 3x + 12 = 2(x + 12) → 3x + 12 = 2x + 24 → x = 12 años.'
+        },
+        {
+            id: 30,
+            block: 'Problemas Aplicados',
+            level: 'Aplicación · Media',
+            type: 'mc',
+            text: 'En un laboratorio se tienen 30 litros de solución salina al 20% de concentración. ¿Cuántos litros de agua pura (0% de sal) deben agregarse para rebajar la concentración al 12%?',
+            options: ['20 litros', '10 litros', '15 litros', '25 litros', 'No tiene solución'],
+            correct: 0,
+            feedback: 'Sal pura inicial: 0.20 × 30 = 6 litros. Al agregar x litros de agua pura: 6 / (30 + x) = 0.12 → 6 = 0.12(30 + x) → 6 = 3.6 + 0.12x → 2.4 = 0.12x → x = 20 litros.'
+        }
+    ];
+
+    // Ajuste exacto de la pregunta 19: 4(2x + 3) - 3(x - 2) = 48 -> 8x + 12 - 3x + 6 = 48 -> 5x + 18 = 48 -> 5x = 30 -> x = 6.
+    rawQuestions[18].options = ['x = 6', 'x = 54/5', 'x = 42/5', 'x = 30/5', 'No tiene solución'];
+    rawQuestions[18].feedback = 'Multiplicamos por 12: 4(2x + 3) - 3(x - 2) = 48 → 8x + 12 - 3x + 6 = 48 → 5x + 18 = 48 → 5x = 30 → x = 6.';
+
+    const STORAGE_KEY = 'unah_ecuaciones_lineales_30q_v2';
+
+    let state = {
+        name: '',
+        account: '',
+        score: 0,
+        currentIndex: 0,
+        remainingSeconds: TOTAL_SECONDS,
+        questions: [],
+        validated: [],
+        skipped: [],
+        userAnswers: [],
+        finished: false
+    };
+
+    let timerInterval = null;
+
+    const loginScreen = document.getElementById('login-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const timerBadge = document.getElementById('timer-badge');
+
+    const inpName = document.getElementById('inp-name');
+    const inpAccount = document.getElementById('inp-account');
+    const btnStart = document.getElementById('btn-start');
+
+    const progressBar = document.getElementById('progress-bar');
+    const qNumber = document.getElementById('q-number');
+    const qBlock = document.getElementById('q-block');
+    const qLevel = document.getElementById('q-level');
+    const qText = document.getElementById('q-text');
+    const qFigure = document.getElementById('q-figure');
+    const qOptions = document.getElementById('q-options');
+    const feedbackBox = document.getElementById('feedback-box');
+    const btnSkip = document.getElementById('btn-skip');
+    const btnNext = document.getElementById('btn-next');
+
+    function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        try {
+            state = JSON.parse(raw);
+            return Array.isArray(state.questions) && state.questions.length === rawQuestions.length;
+        } catch {
+            return false;
+        }
+    }
+
+    function clearState() {
+        localStorage.removeItem(STORAGE_KEY);
+    }
+
+    function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function prepareQuestions() {
+        state.questions = rawQuestions.map(q => {
+            const item = { ...q };
+            const idx = shuffleArray(q.options.map((_, i) => i));
+            item.shuffledOptions = idx.map(i => q.options[i]);
+            item.shuffledCorrect = idx.indexOf(q.correct);
+            return item;
+        });
+        const len = state.questions.length;
+        state.validated = new Array(len).fill(false);
+        state.skipped = new Array(len).fill(false);
+        state.userAnswers = new Array(len).fill(null);
+        state.score = 0;
+        state.currentIndex = 0;
+        state.remainingSeconds = TOTAL_SECONDS;
+        state.finished = false;
+    }
+
+    function formatTime(sec) {
+        const s = Math.max(0, sec);
+        const hrs = Math.floor(s / 3600);
+        const mins = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+        timerBadge.textContent = formatTime(state.remainingSeconds);
+        timerBadge.classList.toggle('urgent', state.remainingSeconds <= 600);
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+            if (state.finished) {
+                clearInterval(timerInterval);
+                return;
+            }
+            state.remainingSeconds--;
+            updateTimerUI();
+            if (state.remainingSeconds % 5 === 0) saveState();
+            if (state.remainingSeconds <= 0) {
+                clearInterval(timerInterval);
+                finishExam();
+            }
+        }, 1000);
+    }
+
+    function validateLogin() {
+        const okName = inpName.value.trim().length >= 3;
+        const okAcc = /^\d{11,13}$/.test(inpAccount.value.trim());
+        btnStart.disabled = !(okName && okAcc);
+    }
+
+    inpName.addEventListener('input', validateLogin);
+    inpAccount.addEventListener('input', e => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 13);
+        validateLogin();
+    });
+
+    btnStart.addEventListener('click', () => {
+        state.name = inpName.value.trim();
+        state.account = inpAccount.value.trim();
+        prepareQuestions();
+        saveState();
+        showQuiz();
+        startTimer();
+    });
+
+    function showLogin() {
+        loginScreen.classList.remove('hidden');
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.add('hidden');
+    }
+
+    function showQuiz() {
+        loginScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        resultScreen.classList.add('hidden');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const idx = state.currentIndex;
+        const q = state.questions[idx];
+        const total = state.questions.length;
+        const isVal = state.validated[idx];
+        const isSkip = state.skipped[idx];
+
+        progressBar.style.width = `${(idx / total) * 100}%`;
+        qNumber.textContent = `Pregunta ${idx + 1} / ${total}`;
+        qBlock.textContent = q.block;
+        qLevel.textContent = q.level;
+        qText.textContent = q.text;
+
+        if (q.svg) {
+            qFigure.classList.remove('hidden');
+            qFigure.innerHTML = `${q.svg}<div class="figure-caption">${q.caption || ''}</div>`;
+        } else {
+            qFigure.classList.add('hidden');
+            qFigure.innerHTML = '';
+        }
+
+        qOptions.innerHTML = '';
+        feedbackBox.className = 'feedback-box';
+        feedbackBox.innerHTML = '';
+
+        btnSkip.disabled = isVal || isSkip;
+
+        if (!isVal && !isSkip) {
+            btnNext.textContent = 'Validar respuesta';
+            btnNext.disabled = state.userAnswers[idx] === null;
+        } else {
+            btnNext.textContent = idx === total - 1 ? 'Ver Resultado y FODA' : 'Siguiente →';
+            btnNext.disabled = false;
+        }
+
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+        q.shuffledOptions.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'option-btn';
+            btn.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+            if (state.userAnswers[idx] === i) btn.classList.add('selected');
+            btn.addEventListener('click', () => {
+                if (state.validated[idx] || state.skipped[idx]) return;
+                document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                state.userAnswers[idx] = i;
+                saveState();
+                btnNext.disabled = false;
+            });
+            qOptions.appendChild(btn);
+        });
+
+        if (isSkip) {
+            applySkippedStyles(q);
+        } else if (isVal) {
+            applyValidationStyles(q, false);
+        }
+    }
+
+    function checkAnswerCorrect(q, ans) {
+        if (ans === null || ans === undefined) return false;
+        return ans === q.shuffledCorrect;
+    }
+
+    function applySkippedStyles(q) {
+        document.querySelectorAll('.option-btn').forEach((btn, i) => {
+            btn.classList.add('validated');
+            if (i === q.shuffledCorrect) btn.classList.add('correct');
+        });
+        feedbackBox.classList.add('show', 'skipped');
+        feedbackBox.innerHTML = `<div class="feedback-title">↷ Pregunta omitida ("No lo sé")</div><div>Evitar adivinar permite identificar con exactitud qué tipo de ecuación reforzar. <strong>Guía:</strong> ${q.feedback}</div>`;
+    }
+
+    function applyValidationStyles(q, countScore) {
+        const idx = state.currentIndex;
+        const ans = state.userAnswers[idx];
+        const ok = checkAnswerCorrect(q, ans);
+
+        document.querySelectorAll('.option-btn').forEach((btn, i) => {
+            btn.classList.add('validated');
+            if (i === q.shuffledCorrect) btn.classList.add('correct');
+            else if (i === ans) btn.classList.add('incorrect');
+        });
+
+        if (countScore && ok) {
+            state.score++;
+        }
+
+        feedbackBox.classList.add('show', ok ? 'correct' : 'incorrect');
+        feedbackBox.innerHTML = `<div class="feedback-title">${ok ? '✓ Respuesta correcta' : '✗ Respuesta incorrecta'}</div><div>${q.feedback}</div>`;
+    }
+
+    btnSkip.addEventListener('click', () => {
+        const idx = state.currentIndex;
+        const q = state.questions[idx];
+        if (state.validated[idx] || state.skipped[idx]) return;
+
+        state.skipped[idx] = true;
+        state.validated[idx] = true;
+        state.userAnswers[idx] = null;
+        saveState();
+
+        applySkippedStyles(q);
+        btnSkip.disabled = true;
+        btnNext.textContent = idx === state.questions.length - 1 ? 'Ver Resultado y FODA' : 'Siguiente →';
+        btnNext.disabled = false;
+    });
+
+    btnNext.addEventListener('click', () => {
+        const idx = state.currentIndex;
+        const q = state.questions[idx];
+
+        if (!state.validated[idx] && !state.skipped[idx]) {
+            applyValidationStyles(q, true);
+            state.validated[idx] = true;
+            btnSkip.disabled = true;
+            saveState();
+            btnNext.textContent = idx === state.questions.length - 1 ? 'Ver Resultado y FODA' : 'Siguiente →';
+            btnNext.disabled = false;
+        } else {
+            if (idx < state.questions.length - 1) {
+                state.currentIndex++;
+                saveState();
+                renderQuestion();
+            } else {
+                finishExam();
+            }
+        }
+    });
+
+    function computeFODA() {
+        const stats = {};
+        state.questions.forEach((q, idx) => {
+            if (!stats[q.block]) stats[q.block] = { correct: 0, skipped: 0, total: 0 };
+            stats[q.block].total++;
+            if (state.skipped[idx]) {
+                stats[q.block].skipped++;
+            } else if (checkAnswerCorrect(q, state.userAnswers[idx])) {
+                stats[q.block].correct++;
+            }
+        });
+
+        const strengths = [];
+        const weaknesses = [];
+
+        Object.entries(stats).forEach(([block, s]) => {
+            const ratio = s.correct / s.total;
+            const skipNote = s.skipped > 0 ? `, ${s.skipped} omitida(s)` : '';
+            if (ratio >= 0.7 && s.skipped === 0) {
+                strengths.push(`${block} (${s.correct}/${s.total} aciertos)`);
+            } else {
+                weaknesses.push(`${block} (${s.correct}/${s.total} aciertos${skipNote})`);
+            }
+        });
+
+        const fList = document.getElementById('foda-f');
+        const dList = document.getElementById('foda-d');
+        const oList = document.getElementById('foda-o');
+        const aList = document.getElementById('foda-a');
+
+        fList.innerHTML = '';
+        dList.innerHTML = '';
+        oList.innerHTML = '';
+        aList.innerHTML = '';
+
+        if (strengths.length === 0) {
+            strengths.push('Disciplina diagnóstica al evitar adivinar; mapa claro para trabajar desde despejes básicos hasta racionales.');
+        }
+        strengths.forEach(t => {
+            const li = document.createElement('li');
+            li.textContent = t;
+            fList.appendChild(li);
+        });
+
+        if (weaknesses.length === 0) {
+            weaknesses.push('Sin bloques críticos por debajo del 70%; lista para avanzar a sistemas de ecuaciones 2×2 y desigualdades.');
+        }
+        weaknesses.forEach(t => {
+            const li = document.createElement('li');
+            li.textContent = t;
+            dList.appendChild(li);
+        });
+
+        [
+            'Revisar en tutoría los reactivos con denominadores e incógnita en el denominador para afianzar restricciones de dominio.',
+            'Dominar el planteamiento de problemas lineales facilita el paso a geometría analítica y física.'
+        ].forEach(t => {
+            const li = document.createElement('li');
+            li.textContent = t;
+            oList.appendChild(li);
+        });
+
+        [
+            'Olvidar distribuir el signo negativo delante de un paréntesis o fracción altera toda la solución.',
+            'Aceptar una raíz que hace cero el denominador conduce a errores en ecuaciones racionales.'
+        ].forEach(t => {
+            const li = document.createElement('li');
+            li.textContent = t;
+            aList.appendChild(li);
+        });
+    }
+
+    function renderFullReview(filter = 'all') {
+        const list = document.getElementById('review-list');
+        list.innerHTML = '';
+
+        state.questions.forEach((q, idx) => {
+            const isSkip = state.skipped[idx];
+            const isOk = !isSkip && checkAnswerCorrect(q, state.userAnswers[idx]);
+            const status = isSkip ? 'skipped' : (isOk ? 'correct' : 'incorrect');
+
+            if (filter !== 'all' && filter !== status) return;
+
+            const correctText = q.shuffledOptions[q.shuffledCorrect];
+            const userText = (!isSkip && state.userAnswers[idx] !== null)
+                ? q.shuffledOptions[state.userAnswers[idx]]
+                : 'Sin responder / Omitida ("No lo sé")';
+
+            const statusLabel = status === 'correct' ? '✓ Acertada' : (status === 'incorrect' ? '✗ Errada' : '↷ Omitida');
+
+            const card = document.createElement('div');
+            card.className = `review-item status-${status}`;
+            card.innerHTML = `
+                <div class="review-top">
+                    <span class="q-tag">#${idx + 1} · ${q.block} (${q.level})</span>
+                    <span class="status-pill ${status}">${statusLabel}</span>
+                </div>
+                <div class="review-q-text">${q.text}</div>
+                ${q.svg ? `<div class="review-svg">${q.svg}</div>` : ''}
+                <div class="review-answers">
+                    <div><strong>Respuesta del estudiante:</strong> ${userText}</div>
+                    <div><strong>Respuesta correcta:</strong> ${correctText}</div>
+                </div>
+                <div class="review-exp"><strong>Procedimiento:</strong> ${q.feedback}</div>
+            `;
+            list.appendChild(card);
+        });
+
+        if (list.innerHTML === '') {
+            list.innerHTML = '<p style="color: var(--text-sec); font-style: italic; padding: 12px 0;">No hay preguntas en esta categoría.</p>';
+        }
+    }
+
+    function finishExam() {
+        state.finished = true;
+        clearInterval(timerInterval);
+        saveState();
+
+        loginScreen.classList.add('hidden');
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+
+        const total = state.questions.length;
+        const pct = Math.round((state.score / total) * 100);
+        const skippedCount = state.skipped.filter(Boolean).length;
+        const wrongCount = total - state.score - skippedCount;
+        const elapsed = TOTAL_SECONDS - Math.max(0, state.remainingSeconds);
+
+        document.getElementById('res-name').textContent = state.name;
+        document.getElementById('res-account').textContent = `ID / Cuenta: ${state.account}`;
+        document.getElementById('res-score').textContent = `${state.score} / ${total}`;
+        document.getElementById('res-pct').textContent = `${pct}%`;
+        document.getElementById('res-wrong').textContent = `${wrongCount}`;
+        document.getElementById('res-skipped').textContent = `${skippedCount}`;
+        document.getElementById('res-time').textContent = formatTime(elapsed);
+
+        const msgEl = document.getElementById('res-msg');
+        if (pct >= 80) {
+            msgEl.className = 'result-msg pass';
+            msgEl.textContent = 'Excelente dominio en Ecuaciones Lineales: maneja despejes con fracciones, restricciones de denominador y planteamientos aplicados.';
+        } else if (pct >= 55) {
+            msgEl.className = 'result-msg mid';
+            msgEl.textContent = 'Dominio intermedio en Ecuaciones Lineales: conviene reforzar ecuaciones con denominadores, casos sin solución y planteamientos.';
+        } else {
+            msgEl.className = 'result-msg fail';
+            msgEl.textContent = 'Base inicial en Ecuaciones Lineales: se recomienda practicar despejes paso a paso con paréntesis y fracciones antes de avanzar.';
+        }
+
+        computeFODA();
+        renderFullReview('all');
+        document.getElementById('res-date').textContent = `Evaluación completada: ${new Date().toLocaleString('es-HN')}`;
+
+        if (FORM_URL && ENTRY_NAME && ENTRY_ACCOUNT && ENTRY_SCORE) {
+            const fd = new FormData();
+            fd.append(ENTRY_NAME, state.name);
+            fd.append(ENTRY_ACCOUNT, state.account);
+            fd.append(ENTRY_SCORE, `${state.score}/${total} (${pct}%) · Erradas: ${wrongCount} · Omitidas: ${skippedCount}`);
+            fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: fd }).catch(() => {});
+        }
+    }
+
+    document.getElementById('btn-toggle-review').addEventListener('click', () => {
+        const sec = document.getElementById('review-section');
+        const btn = document.getElementById('btn-toggle-review');
+        const hidden = sec.classList.toggle('hidden');
+        btn.textContent = hidden ? 'Ver toda la prueba resuelta (30 preguntas)' : 'Ocultar revisión detallada';
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderFullReview(btn.dataset.filter);
+        });
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+        if (confirm('¿Desea reiniciar el cuestionario de ecuaciones lineales? Se perderá el progreso actual.')) {
+            clearState();
+            location.reload();
+        }
+    });
+
+    function init() {
+        if (loadState()) {
+            if (state.finished || state.remainingSeconds <= 0) {
+                finishExam();
+            } else {
+                showQuiz();
+                startTimer();
+            }
+        } else {
+            updateTimerUI();
+            showLogin();
+        }
+    }
+
+    init();
+</script>
+
+</body>
+</html>
